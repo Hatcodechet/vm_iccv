@@ -1,0 +1,21 @@
+# A domain pack: what one kind of building is made of, as data. The core loads every pack in
+# domains/ at once; a scene may mix zones of several packs. Objects and their placement rules are
+# shared by all packs (configs/placement_rules.yaml), so a pack names categories, never new rules.
+name: home
+description: "Homes: flats and houses with living rooms, kitchens, bedrooms, bathrooms, halls and balconies."
+# Asset sets (folders of sv_assets/) its zones take objects from, in order of preference; a zone takes
+# objects of no other set. A zone type may give its own `asset_sets`.
+asset_sets: [home_assets]
+
+# Sentences for the plan step that concern several zone types of this pack at once.
+plan_notes:
+  - "Never allow a category that would look wrong in its zone: no toilet in a bedroom, no sofa or bed in a
+    bathroom, no bed or cooker in a dining area, no cooker outside a kitchen."
+  - "Without a design: the small room with one door and a small window is likely a bathroom; the space
+    with the entrance door and most connections is likely the living area."
+  - "Ceiling lamps: allow `ceiling_light` in every zone, a hallway as well as a room, each zone of an
+    open space too (a kitchen and a living room get one each); never required. Chandeliers by room:
+    `chandelier` in a living room or a kitchen, `living_room_chandelier` in a living room only,
+    `bedroom_chandelier` in a bedroom only; no chandelier in any other zone."
+  - "Keep sleeping zones away from cooking and eating zones. In open spaces, put sleeping in its own
+    space if there is one."

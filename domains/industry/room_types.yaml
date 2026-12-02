@@ -1,0 +1,18 @@
+# Room types the floor plan may use; fields as in domains/home/room_types.yaml, and
+#   wall_height_m  the building's ceiling is the highest of its rooms' (floorplan.wall_height_m otherwise)
+#   door_width_m   clear width of the doors into a room of this type (floorplan.door_width_m otherwise)
+room_types:
+  warehouse: {area_m2: [150, 600], min_side_m: 10, wall_height_m: 8,
+              use: "storing goods on racks"}
+  workshop: {area_m2: [80, 300], min_side_m: 7, wall_height_m: 6, window: true,
+             use: "machines and workbenches"}
+  loading area: {area_m2: [40, 120], min_side_m: 5, door_width_m: 3.5,
+                 use: "goods in and out"}
+  office: {area_m2: [12, 30], min_side_m: 3, window: true}
+
+# How rooms of this pack connect, as sentences for the floor plan.
+connection_notes:
+  - "In a warehouse or workshop the entrance is usually the loading area's outside door; the loading area
+    also opens to the warehouse or workshop it serves (its doors are wide, for forklifts)."
+  - "An office opens to the warehouse or workshop, or to a hall. A toilet (`bathroom`) or a break room
+    (`kitchen`) opens to a hall or an office, never to the loading area."

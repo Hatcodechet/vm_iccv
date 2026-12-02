@@ -1,0 +1,25 @@
+# Room types the floor plan may use. Names stay exactly these strings: rooms.json, scene.json and
+# old runs use them.
+#   area_m2     ordinary size [min, max], told to the floor plan
+#   min_side_m  shortest side the solver accepts without a penalty
+#   window      usually wants a window
+#   hall        a passage: may be long and narrow, and joins more rooms
+#   label       its name in the list of sizes, when not the type's own name
+#   use         what the type is for, when the name does not say it
+room_types:
+  living room: {area_m2: [18, 30], min_side_m: 2.8, window: true}
+  dining room: {area_m2: [8, 14], min_side_m: 2.2}
+  kitchen: {area_m2: [16, 20], min_side_m: 1.8, window: true}
+  bedroom: {area_m2: [16, 22], min_side_m: 2.4, window: true}
+  bathroom: {area_m2: [6, 8], min_side_m: 1.4}
+  study room: {area_m2: [8, 12], min_side_m: 2.2, window: true}
+  balcony: {area_m2: [6, 8], min_side_m: 1.2, window: true}
+  storage: {area_m2: [4, 6], min_side_m: 1.0}
+  unknown: {area_m2: [8, 12], min_side_m: 1.1, hall: true, label: hall or corridor,
+            use: "halls, corridors and entries"}
+
+# How rooms of this pack connect, as sentences for the floor plan.
+connection_notes:
+  - "With three or more bedrooms and bathrooms, put a hall between them and the living room."
+  - "Bedrooms and bathrooms get doors, never open walls. A bathroom opens to a hall or a bedroom, not
+    to the kitchen. A balcony opens to the living room or a bedroom."

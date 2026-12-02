@@ -1,0 +1,80 @@
+# Zone types the plan step chooses from; fields as in domains/home/zone_types.yaml, and
+#   settings    also patterns (place_pattern rows) and ceiling_lamp_per_m2 (lamps grow with the zone)
+#   asset_sets  the sets this type takes objects from, in order, instead of the pack's
+zone_types:
+  rack storage:
+    description: "storage on pallet racks, with aisles for forklifts"
+    room_types: [warehouse]
+    required: [pallet_rack]
+    typical: [pallet, crate, cardboard_box, storage_shelf, forklift, pallet_jack, ladder, drum,
+              fire_extinguisher, trash_can]
+    max_counts_example: {forklift: 2, pallet_jack: 2, crate: 8, drum: 4}
+    max_counts_note: "as the size of the warehouse allows"
+    furnish_hints: >-
+      Anchors: the pallet racks, all of one model, in parallel rows across the middle with
+      place_pattern, about 3 m of aisle between rows for forklifts (aisle_m 3); then, where room is
+      left, more racks `against_wall`. Pallets and crates on the floor near the racks; a forklift or
+      pallet jack parked `away_from_doors`.
+    equip_hints: "cardboard boxes and crates on pallets and shelves"
+    settings: {floor_budget: 0.55, patterns: true, ceiling_lamp_per_m2: 40}
+  packing area:
+    description: "packing tables where goods are boxed"
+    room_types: [warehouse, loading area]
+    typical: [workbench, cardboard_box, cardboard_stack, plastic_storage_bin, tool_tray, pallet, trash_can]
+    max_counts_example: {cardboard_box: 10, crate: 4}
+    furnish_hints: >-
+      Anchors: the packing tables (`workbench`), against a wall or in a row `beside` each other;
+      cardboard stacks and pallets beside them, the floor in front of the tables clear to work.
+    equip_hints: "cardboard boxes, plastic bins and tool trays on the tables"
+    settings: {ceiling_lamp_per_m2: 40}
+  workbench area:
+    description: "workbenches for hand work, with tool cabinets and carts"
+    room_types: [workshop]
+    typical: [workbench, tool_cabinet, tool_cart, toolcart, pegboard, hand_tool, power_tool, toolbox,
+              workshop_consumable, testing_device, ladder, trash_can]
+    max_counts_example: {hand_tool: 8, power_tool: 4, workshop_consumable: 4, car_part: 3}
+    max_counts_note: "a few per bench, not dozens"
+    furnish_hints: >-
+      Anchors: the workbenches, `against_wall`. Tool cabinets `beside` them, tool carts `near` them;
+      keep the floor in front of each bench clear. Hand tools, power tools and consumables are not
+      floor furniture: they wait for the equip step.
+    equip_hints: >-
+      a pegboard on the wall `above` a workbench; on each workbench and tool cart a few small things
+      (two to four: hand tools, a power tool, a toolbox, consumables), each a different model; none on
+      the floor
+    decorate_hints: >-
+      small things only on benches, carts and shelves, never on the floor; a few car parts at most,
+      near a bench
+    settings: {ceiling_lamp_per_m2: 40}
+  machine area:
+    description: "machines of a workshop, each with room to work around it"
+    room_types: [workshop]
+    required: [workshop_machine]
+    typical: [machine_guard, conveyor, testing_device, car_part, drum, steel_bundle, fire_extinguisher]
+    max_counts_example: {car_part: 4, drum: 3}
+    max_counts_note: "a few, not spread over the floor"
+    furnish_hints: >-
+      Anchors: the machines, with about 1 m of open floor around each; machine guards `beside` them,
+      a fire extinguisher `against_wall` near a door. Car parts: only a few, `near` a machine or a
+      workbench, each a different model; drums together in one group `against_wall`.
+    decorate_hints: "no more loose things on the floor; the open floor round each machine stays clear"
+    settings: {ceiling_lamp_per_m2: 40}
+  loading bay:
+    description: "where goods come in and go out, by the wide outside door"
+    room_types: [loading area, warehouse]
+    typical: [pallet, pallet_jack, hand_truck, cardboard_stack, crate, forklift, safety_barrier, floor_tape]
+    max_counts_example: {forklift: 1, crate: 6, cardboard_box: 8}
+    furnish_hints: >-
+      Keep the floor inside the outside door clear for forklifts. Pallets and crates in rows to one
+      side, `against_wall` or `beside` each other; a pallet jack and a hand truck parked
+      `away_from_doors`.
+    settings: {ceiling_lamp_per_m2: 40}
+  office:
+    description: "an office of an industrial building: desks and their chairs, shelves"
+    asset_sets: [home_assets, industry_assets]
+    typical: [desk, chair, shelf, storage_box, computer, laptop, table_lamp, trash_can, flower_and_plant]
+    furnish_hints: >-
+      Anchors: the desks, `against_wall` or by a window; each desk's chair `in_front_of` and `facing`
+      it, all of one model; shelves against the other walls.
+    equip_hints: "a computer or laptop on each desk"
+    decorate_hints: "books, a lamp or a plant on a desk or shelf"

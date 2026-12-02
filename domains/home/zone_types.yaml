@@ -1,0 +1,84 @@
+# Zone types the plan step chooses from: one function in one space.
+#   description         one line: what the zone is for
+#   room_types          designed areas it fits (default: the room type of the same name)
+#   required            categories the zone cannot work without, when the catalog has them
+#   typical             categories it usually allows; a hint, the plan still picks from the catalog
+#   optional            what it may also allow, as a sentence
+#   max_counts_example  big pieces it has only so many of; the plan decides from the request
+#   max_counts_note     said after the example ("if it allows one")
+#   plan_notes          more sentences for the plan step
+#   furnish_hints, equip_hints, decorate_hints: how to place well, for the sessions with this zone
+#   settings            values for this zone type instead of the config's (floor_budget)
+zone_types:
+  living room:
+    description: "a home's living room: sofa, TV, coffee table"
+    plan_notes:
+      - "Curtains fit here when the request says nothing about them."
+    furnish_hints: >-
+      Anchors: the TV stand, then the sofa. Place the TV stand first, `against_wall` on a wall with
+      open floor in front of it, then the sofa `facing` it at 2-3 m (against the opposite wall or
+      free-standing). The TV stand needs a wall; the sofa does not. A table `centered` or near a
+      window; chairs `in_front_of` + `facing` it, all of one model.
+    equip_hints: >-
+      a TV on its stand, or a wall TV. If a wall TV does not fit (a window above the stand), put a
+      tabletop one on the stand with `place_on_object` (`find_objects` with keyword `tabletop`).
+    decorate_hints: "a vase or plant on a table, pillows and throw pillows on the sofa"
+  dining room:
+    description: "a home's dining area: a table and its chairs"
+    furnish_hints: >-
+      Anchors: the table. A table `centered` or near a window; chairs `in_front_of` + `facing` it,
+      all of one model.
+    decorate_hints: "a vase or plant on a table"
+  kitchen:
+    description: "a home's kitchen: counters, a fridge, a cooker"
+    required: [gas_stove]
+    optional: "A kitchen with floor to spare may also allow a small dining table and its chairs
+      (`table`, `chair`), never required: they go in only if they fit."
+    max_counts_example: {counter: 1, fridge: 1, kitchen_cabinet: 1}
+    furnish_hints: >-
+      Anchors: the counter run and the fridge. Fridge and counters in a line or L along walls,
+      `beside` each other. If the floor allows, add a small dining table with one to four chairs
+      (`in_front_of` + `facing` it), a smaller table if a large one does not fit; if no chair fits,
+      leave the table out. A home kitchen usually needs one counter run, one fridge and at most one
+      tall kitchen cabinet (the zone text says how many it may hold); add more only if the request
+      calls for it (a restaurant kitchen), not to fill space.
+    equip_hints: "a gas stove on the counter, a range hood `above` the gas stove, wall cabinets"
+    decorate_hints: "a kettle or fruit on a counter"
+  bedroom:
+    description: "a home's bedroom: a bed, a wardrobe, nightstands"
+    optional: "A bedroom with floor to spare may also allow a vanity table and its chair
+      (`vanity_table`, `vanity_chair`), never required."
+    max_counts_example: {bed: 1, wardrobe: 1, vanity_table: 1, vanity_chair: 1}
+    plan_notes:
+      - "Curtains fit here when the request says nothing about them."
+    furnish_hints: "Anchors: the bed."
+    equip_hints: "a mirror above the vanity table (one)"
+    decorate_hints: "books and a lamp on a nightstand, pillows and throw pillows on the bed"
+  bathroom:
+    description: "a home's bathroom: a toilet, a vanity, a shower"
+    required: [toilet]
+    max_counts_example: {wall_light: 1}
+    max_counts_note: "if it allows one"
+    furnish_hints: >-
+      Anchors: the toilet and the vanity, the washer if allowed. Toilet and vanity against walls,
+      not blocking the door; a home bathroom has one of each of shower enclosure, vanity and toilet
+      (the enclosure is optional, in a corner), more only if the request calls for it.
+    equip_hints: >-
+      a wall-hung vanity, a mirror above the vanity (one), a shower (`inside` the enclosure when
+      there is one)
+    decorate_hints: "towels and toiletries"
+  study room:
+    description: "a home's study: a desk and its chair, shelves"
+    furnish_hints: "Anchors: the desk. Its chair `in_front_of` and `facing` the desk."
+    equip_hints: "a computer on a desk"
+    decorate_hints: "books and a lamp on a desk"
+  balcony:
+    description: "a home's balcony"
+    optional: "A balcony may allow a patio set or a small table (`table`), chairs, potted plants and a
+      floor lamp, never required."
+  storage:
+    description: "a home's storage room or laundry: shelves, a washer"
+    furnish_hints: "Anchors: the shelves, the washer if allowed."
+  hall:
+    description: "a hall, corridor or entry of a home"
+    room_types: [unknown]

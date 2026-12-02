@@ -1,0 +1,17 @@
+# A domain pack: warehouses and workshops, with their offices. Same layout as domains/home/.
+# Toilets and break rooms of these buildings are the home pack's `bathroom` and `kitchen` room and
+# zone types; this pack does not repeat them.
+name: industry
+description: "Industrial buildings: warehouses, workshops and loading areas, with offices."
+# Asset sets its zones take objects from, in order of preference; a zone takes objects of no other set.
+asset_sets: [industry_assets, home_assets]
+
+# Sentences for the plan step that concern several zone types of this pack at once.
+plan_notes:
+  - "Never allow home furniture (bed, sofa, wardrobe, toilet, television) in a warehouse or workshop zone,
+    nor racks, forklifts, pallets or machines in an office."
+  - "The toilet and the break room of an industrial building are zones of the home types `bathroom` and
+    `kitchen`."
+  - "Ceiling lamps: allow `ceiling_light` in every zone; never required. No chandeliers."
+  - "A large warehouse or workshop usually holds several zones: split it with `side` and `fraction`, e.g.
+    rack storage in most of it and a packing area or loading bay by its outside door."

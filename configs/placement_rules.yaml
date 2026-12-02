@@ -1,0 +1,234 @@
+# Placement rules the engine applies on every placement (see src/spatial_variety/layout/rules.py).
+#
+# kinds:  named subsets of catalog categories, picked by words in the description (any of `keyword`)
+#         and by mount. A name not listed here is a catalog category.
+# rules:  per kind
+#   hard:   relations every position must meet, against any object of the target kind in the same
+#           space; the placement is refused if the target is missing or nothing meets them
+#   hard_if_present: like hard, but only when the target kind is in the space
+#   prefer: options in order; the first one that can be met wins; none met -> best legal spot
+#   on:     kinds the object may stand on (place_on_object only)
+#   holds:  kinds that may be put on this object; anything else is refused
+#   top_m:  on a wall, the height of the object's top above the floor (it overrides the agent's)
+#   same_model: true -> every object of the kind in one zone is the same model
+#   spacing_m: on a wall, at least this far from any other wall object of the same kind
+#   per_zone: at most this many of the kind in one zone
+# Relation kinds: against_wall, in_corner, facing, near, beside, in_front_of, centered,
+# away_from_doors, above, inside. A relation is met when its score reaches 0.6: `near` within distance_m
+# + 0.4 m, `in_front_of` a gap of distance_m +- 0.15 m from the target's front to this object's near
+# edge, `facing` within about 50 degrees and, toward an object without a front (a table), looking at
+# it: not past its corner.
+# `in_corner` with target left or right: the back and that side (its own, looking out) at walls.
+# `centered`: near the zone centre; for an object backed onto a wall, anywhere along it with room
+# left at both ends (0.6 m for full score), so not in a corner. With distance_m: the floor along
+# the wall at both its sides is free for that far (no furniture, no clearance kept for doors or
+# other fronts). As a preference it gives way when the wall has no such room.
+# On walls only `above`, `inside` and `facing` are used. `above` puts the object on the wall its
+# target backs onto (same direction), centred over it. `inside` puts it in the target's hollow (a
+# shower in its enclosure): on a wall the target stands against, within its width, under its top.
+
+kinds:
+  coffee_table: {category: table, keyword: [coffee]}
+  dining_table: {category: table, keyword: [dining]}
+  side_table: {category: table, keyword: [occasional]}
+  dining_chair: {category: chair, keyword: [dining]}
+  desk_chair: {category: chair, keyword: [desk]}
+  armchair: {category: sofa, keyword: [armchair]}
+  counter: {category: [kitchen_base, kitchen_cabinet_set]}  # worktops; kitchen_cabinet is the tall one
+  wall_tv: {category: television, mount: wall}
+  stand_tv: {category: television, mount: on_surface}
+  study_desk: {category: desk, keyword: [study]}  # with a hutch or cabinet: back to a wall
+  any_desk: {category: [desk, table, vanity_table], keyword: [desk, vanity, dining, coffee, occasional]}
+  ceiling_lamp: {category: [ceiling_light, chandelier, living_room_chandelier, bedroom_chandelier]}
+  patio_set: {category: table, keyword: [patio]}  # lounge chairs and a small table, for a balcony
+
+rules:
+  # ---- living room ----
+  coffee_table:
+    hard:
+      - {kind: in_front_of, target: sofa, distance_m: 0.4}  # 0.25-0.55 m of floor between them
+  side_table:
+    prefer:
+      - [{kind: near, target: sofa, distance_m: 0.1}]
+      - [{kind: near, target: bed, distance_m: 0.1}]
+      - [in_corner]
+  floor_lamp:
+    prefer:
+      - [{kind: beside, target: sofa}]
+      - [{kind: beside, target: bed}]
+      - [in_corner]
+  armchair:
+    prefer:
+      - [{kind: near, target: coffee_table, distance_m: 0.4}, {kind: facing, target: coffee_table}]
+      - [{kind: near, target: sofa, distance_m: 0.6}]
+  sofa:
+    prefer:
+      - [against_wall, {kind: facing, target: television_stand}]
+      - [against_wall, {kind: facing, target: wall_tv}]
+      - [against_wall]
+  television_stand:  # back to a wall, clear of the corners where there is room
+    hard: [against_wall]
+    prefer:
+      - [{kind: facing, target: sofa}, centered]
+      - [{kind: facing, target: sofa}]
+      - [centered]
+  wall_tv:
+    prefer:
+      - [{kind: above, target: television_stand}]
+      - [{kind: facing, target: sofa}]
+      - [{kind: facing, target: bed}]
+  stand_tv:
+    on: [television_stand, desk]
+
+  patio_set:  # along the balcony's wall, out of the way to the door
+    prefer:
+      - [against_wall]
+
+  # ---- dining, study ----
+  dining_chair:  # round one table, all alike, each looking at the table
+    same_model: true
+    hard:
+      - {kind: near, target: dining_table, distance_m: 0.1}
+      - {kind: facing, target: dining_table}
+  study_desk:  # its back (hutch, cabinet) to a wall; a plain desk may stand anywhere, its front kept clear
+    hard: [against_wall]
+  desk_chair:  # on the desk's front, the side one sits at
+    hard:
+      - {kind: in_front_of, target: desk, distance_m: 0.1}
+      - {kind: facing, target: desk}
+  vanity_table:  # back to a wall, its mirror above it; on it what one uses there, not decor; a wall-hung one at desk height
+    top_m: 0.7
+    hard: [against_wall]
+    holds: [cosmetic, book, table_lamp, tissue_box, decorative_box, flower_and_plant, vase]
+  vanity_chair:  # on the table's front, as at a desk
+    hard:
+      - {kind: in_front_of, target: vanity_table, distance_m: 0.1}
+      - {kind: facing, target: vanity_table}
+  laptop:
+    on: [any_desk]
+  computer:
+    on: [any_desk]
+  pc_station:
+    on: [any_desk]
+
+  # ---- storage ----
+  shelf:  # back to a wall, standing or hung, never free in the room
+    hard: [against_wall]
+
+  # ---- bedroom ----
+  wardrobe:  # back to a wall, never free-standing in the room; on its shelves only what one keeps in it
+    hard: [against_wall]
+    holds: [clothes, scarf, bag, storage_box]
+  bed:  # head to a wall; off the corner where there is room, for a nightstand on each side
+    holds: [pillow]
+    hard: [against_wall]
+    prefer:
+      - [{kind: centered, distance_m: 0.8}]  # off the corner only with room for a nightstand each side
+      - [in_corner]                         # else flush in the corner, the nightstand on the open side
+  nightstand:  # at the head of the bed: same direction, backs in line, next to it
+    hard:
+      - {kind: beside, target: bed}
+  pillow:
+    on: [bed, sofa]
+  throw_pillow:
+    on: [sofa, chair]
+
+  # ---- kitchen ----
+  counter:  # back to a wall; into a corner where it can (an L then backs onto two walls)
+    hard: [against_wall]
+    prefer:
+      - [in_corner]
+  gas_stove:
+    on: [counter]
+  oven:  # floor-standing: back to a wall
+    hard: [against_wall]
+  range_hood:
+    hard:
+      - {kind: above, target: gas_stove}
+  fridge:  # back to a wall, next to the counter where it can
+    hard: [against_wall]
+    prefer:
+      - [{kind: beside, target: counter}]
+  dishwasher:
+    hard: [against_wall]
+    prefer:
+      - [{kind: beside, target: counter}]
+  kitchen_cabinet:  # the tall one: back to a wall
+    hard: [against_wall]
+
+  # ---- bathroom ----
+  bathroom_vanity_cabinet:  # back to a wall, along it rather than tucked in a corner; a wall-hung one at basin height
+    top_m: 0.85
+    hard: [against_wall]  # floor ones (a wall-hung one is on its wall already)
+    prefer:
+      - [centered]
+  shower_enclosure:  # in a corner, its back and its own left against the walls (door to the room)
+    hard:
+      - {kind: in_corner, target: left}
+  shower:  # in the enclosure when the bathroom has one
+    hard_if_present:
+      - {kind: inside, target: shower_enclosure}
+  mirror:  # just above the vanity (bathroom) or vanity table (bedroom), centred; in a room without one, any wall
+    hard_if_present:
+      - {kind: above, target: bathroom_vanity_cabinet, distance_m: 0.35}
+      - {kind: above, target: vanity_table, distance_m: 0.35}
+
+  # ---- on the walls ----
+  wall_light:  # spread over the walls, not bunched together
+    spacing_m: 0.8
+  painting:
+    spacing_m: 0.5
+  wall_decoration:
+    spacing_m: 0.5
+  clothes_hook:  # one per spot, not a row of them
+    spacing_m: 1.0
+
+  # ---- on the ceiling ----
+  ceiling_lamp:  # one per zone: an open kitchen and living room get one each
+    per_zone: 1
+
+  # ---- industry: warehouse, workshop (categories of industry_assets) ----
+  pallet_rack:  # in rows: back to a wall, then side by side; all of one model in a zone
+    same_model: true
+    prefer:
+      - [against_wall, {kind: beside, target: pallet_rack}]
+      - [against_wall]
+      - [{kind: beside, target: pallet_rack}]
+  storage_shelf:  # back to a wall
+    hard: [against_wall]
+    holds: [cardboard_box, plastic_storage_bin, crate, bucket, toolbox, workshop_consumable]
+  pallet:  # loads go on pallets
+    holds: [cardboard_box, crate, drum, bucket, plastic_storage_bin, car_part]
+  workbench:  # along a wall, or in a row; on it the work and its tools
+    prefer:
+      - [against_wall]
+      - [{kind: beside, target: workbench}]
+    holds: [hand_tool, power_tool, toolbox, tool_tray, workshop_consumable, testing_device, cardboard_box,
+            plastic_storage_bin, bucket, car_part, crate, workshop_machine]
+  tool_cabinet:  # back to a wall, next to a bench where it can
+    hard: [against_wall]
+    prefer:
+      - [{kind: beside, target: workbench}]
+  tool_cart:  # by a bench, free to roll
+    prefer:
+      - [{kind: near, target: workbench, distance_m: 0.5}]
+  toolcart:
+    prefer:
+      - [{kind: near, target: workbench, distance_m: 0.5}]
+  pegboard:  # on the wall over a bench
+    prefer:
+      - [{kind: above, target: workbench}]
+  machine_guard:  # round a machine
+    prefer:
+      - [{kind: beside, target: workshop_machine}]
+  forklift:  # parked out of the doorways, by the racks
+    prefer:
+      - [away_from_doors, {kind: near, target: pallet_rack, distance_m: 1.0}]
+      - [away_from_doors]
+  pallet_jack:
+    prefer:
+      - [away_from_doors, {kind: near, target: pallet_rack, distance_m: 1.0}]
+      - [away_from_doors]
+  fire_extinguisher:  # on the floor against a wall, where it is seen
+    prefer:
+      - [against_wall]

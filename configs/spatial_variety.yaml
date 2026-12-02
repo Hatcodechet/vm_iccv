@@ -1,0 +1,63 @@
+# Spatial Variety. Paths are relative to the project root unless absolute.
+
+# The downloaded assets (or SV_ASSETS / --assets): one folder per asset set (sv_assets/home_assets, ...).
+# `asset_sets:` lists the sets to load into one catalog (without it, every set loads). Only home by
+# default; to try other sets, use a config of your own (SV_CONFIG) with e.g.
+# asset_sets: [home_assets, industry_assets]. An id two sets share loads as <set>/<id> in the later one.
+assets_dir: sv_assets
+asset_sets: [home_assets]
+# Each `sv run` writes <output_dir>/<YYYYmmdd_HHMMSS>_<name>/.
+output_dir: output
+# Domain packs: kinds of rooms and zones, as data (domains/<pack>/). `domains:` lists the packs to load
+# (without it, every pack loads). Only home by default; configs/industry.yaml adds industry.
+domains_dir: domains
+domains: [home]
+
+llm:
+  base_url: http://10.148.182.137:8008/v1  # or --llm-url / SV_LLM_URL
+  model: Inferact/Qwen3.8-27B-NVFP4    # or SV_LLM_MODEL
+  api_key: EMPTY
+  temperature: 0.3
+  max_tokens: 1024
+  timeout_s: 300
+  enable_thinking: false  # thinking costs minutes per call at ~18 tok/s
+
+floorplan:  # the empty building made from the prompt
+  max_tokens: 4096          # the whole room program comes in one call
+  wall_height_m: 3.5        # the ceiling; wall objects still stay below layout.wall_reach_m
+  wall_thickness_m: 0.15
+  door_width_m: 1.2         # clear passage of a door; its frame stands outside it
+  entrance_width_m: 1.2
+  door_height_m: 2.1
+  window_width_m: 1.2
+  window_sill_m: 0.9
+  window_height_m: 1.3
+  attempts: 4               # a program that cannot be laid out is asked again, fresh, with its problems
+
+layout:
+  robot_radius_m: 0.4
+  front_clearance_m: 0.5
+  robot_height_m: 2.0         # anything hung lower than this (a wall-hung desk, vanity) blocks the robot like furniture
+  wall_reach_m: 2.8           # tops of pictures, lamps, curtains stay below this, however high the ceiling
+  surface_items_min: 3        # things on one surface: at most this many, or more on a large one:
+  surface_items_per_m2: 4.0   # this many per m2 of it (dining table ~7, nightstand 3); raise for a shop or a store
+  door_approach_m: 0.9        # floor kept clear in front of each door, both sides
+  door_approach_margin_m: 0.1 # ... and this far past each end of the doorway
+  main_path_width_m: 0.9      # walking routes linking the doors of a space; 0 turns them off
+  rules_file: configs/placement_rules.yaml  # hard / preferred relations per kind of object; remove to turn off
+
+agent:
+  plan_turns: 14
+  furnish_turns: 20   # per zone, floor furniture only; an open space with two zones gets 40 in one session
+  equip_turns: 10     # per zone: what goes on that furniture or on the walls (stove, range hood, TV, mirror)
+  decorate_turns: 15  # per zone: small items, wall decor, curtains, after the furniture
+  find_limit: 8       # find_objects calls allowed without a placing call in between, per zone of the space
+  try_limit: 3        # failed placing calls allowed per object in a stage, then it is left out
+  review_turns: 10
+  floor_budget: 0.45  # floor objects may cover at most this share of a zone
+  seed: null  # which catalog objects find_objects shows; null = new per run (saved in the report)
+
+isaac:
+  root: ~/isaacsim6  # Isaac Sim used to settle (and render) the scene
+  # Installed in place, never dropped by the settle (wall-mounted objects never are either)
+  fixed_categories: [television, gas_stove]
